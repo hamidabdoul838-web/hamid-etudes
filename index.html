@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hamid Études</title>
+<style>
+body{margin:0;font-family:Arial;background:#eef2ff;color:#172554}
+header{background:#1d4ed8;color:#fff;padding:14px;text-align:center}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;font-size:13px;opacity:.9}
+nav{display:flex;background:#fff;position:sticky;top:0;box-shadow:0 2px 8px #0002}
+nav button{flex:1;border:0;background:#fff;padding:11px 2px;font-weight:bold;font-size:12px;color:#475569}
+nav button.on{color:#1d4ed8;border-bottom:3px solid #1d4ed8}
+main{padding:14px;max-width:520px;margin:auto}
+.page{display:none}.page.on{display:block}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px #0001}
+.choixMat{display:flex;gap:8px;margin-bottom:8px}
+.choixMat button{flex:1;padding:12px;border-radius:12px;border:2px solid #e2e8f0;background:#fff;font-weight:bold;font-size:15px}
+.choixMat button.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.choixNiv{display:flex;gap:8px}
+.choixNiv button{flex:1;padding:10px 2px;border-radius:12px;border:2px solid #e2e8f0;background:#fff;font-weight:bold;font-size:13px}
+.choixNiv button.on{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.btn{background:#1d4ed8;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:bold;width:100%;margin-top:10px}
+.btn2{background:#e0e7ff;color:#1d4ed8}
+.choix{display:block;width:100%;text-align:left;background:#f8fafc;border:2px solid #e2e8f0;border-radius:12px;padding:12px;margin:8px 0;font-size:15px}
+.bon{background:#dcfce7;border-color:#22c55e}
+.mauvais{background:#fee2e2;border-color:#ef4444}
+#fiche{min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:19px;font-weight:bold;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;border-radius:18px;padding:20px}
+input{width:100%;box-sizing:border-box;padding:12px;border:2px solid #e2e8f0;border-radius:12px;margin:6px 0;font-size:15px}
+.devoir{display:flex;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:12px;margin:8px 0}
+.devoir span{flex:1}.fait{text-decoration:line-through;color:#94a3b8}
+.del{background:#fee2e2;border:0;border-radius:8px;padding:7px 10px}
+#temps{font-size:58px;font-weight:bold;text-align:center;color:#1d4ed8}
+.petit{color:#64748b;font-size:13px;text-align:center}
+</style></head><body>
+<header><h1>📚 Hamid Études</h1><p>Anglais 🇬🇧 • Français 🇫🇷 • Primaire → Lycée</p></header>
+<nav>
+<button class="on" onclick="page(0,this)">🎯 Quiz</button>
+<button onclick="page(1,this)">🃏 Fiches</button>
+<button onclick="page(2,this)">📝 Devoirs</button>
+<button onclick="page(3,this)">⏰ Minuteur</button>
+</nav>
+<main>
+<div class="card">
+<div class="choixMat">
+<button id="mAng" class="on" onclick="matiere('anglais')">🇬🇧 Anglais</button>
+<button id="mFra" onclick="matiere('francais')">🇫🇷 Français</button>
+</div>
+<div class="choixNiv">
+<button id="nPri" class="on" onclick="niveau('primaire')">🌱 Primaire</button>
+<button id="nCol" onclick="niveau('college')">📘 Collège</button>
+<button id="nLyc" onclick="niveau('lycee')">🎓 Lycée</button>
+</div>
+</div>
+
+<section class="page on">
+<div class="card">
+<div class="petit" id="qinfo"></div>
+<h3 id="question"></h3>
+<div id="reponses"></div>
+<p id="resultat" style="font-weight:bold;text-align:center"></p>
+<button class="btn" id="suivant" onclick="suivante()" style="display:none">Question suivante ➜</button>
+</div>
+</section>
+
+<section class="page">
+<div id="fiche" onclick="retourner()"></div>
+<p class="petit">Appuie sur la carte pour voir la réponse</p>
+<button class="btn" onclick="ficheSuivante()">Fiche suivante ➜</button>
+</section>
+
+<section class="page">
+<div class="card">
+<h3>➕ Ajouter un devoir</h3>
+<input id="mat" placeholder="Matière, ex : Anglais">
+<input id="tache" placeholder="Devoir, ex : Apprendre les verbes irréguliers">
+<button class="btn" onclick="ajouter()">Ajouter</button>
+</div>
+<div id="liste"></div>
+</section>
+
+<section class="page">
+<div class="card">
+<h3 style="text-align:center" id="mode">📖 Temps d'étude</h3>
+<div id="temps">25:00</div>
+<button class="btn" onclick="demarrer()">▶️ Commencer / Pause</button>
+<button class="btn btn2" onclick="resetTimer()">🔄 Recommencer</button>
+<button class="btn btn2" onclick="pause5()">☕ Pause de 5 minutes</button>
+<p class="petit">25 minutes de travail, puis 5 minutes de pause.</p>
+</div>
+</section>
+</main>
+<script>
+function page(n,b){
+ document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('on',i==n));
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+ b.classList.add('on');
+}
+let MAT='anglais',NIV='primaire';
+function matiere(m){MAT=m;
+ mAng.classList.toggle('on',m=='anglais');
+ mFra.classList.toggle('on',m=='francais');
+ qi=0;score=0;fi=0;montrerQ();montrerFiche();}
+function niveau(n){NIV=n;
+ nPri.classList.toggle('on',n=='primaire');
+ nCol.classList.toggle('on',n=='college');
+ nLyc.classList.toggle('on',n=='lycee');
+ qi=0;score=0;fi=0;montrerQ();montrerFiche();}
+
+let QUIZ={
+anglais:{
+primaire:[
+["« Hello » veut dire...",["Merci","Bonjour","Au revoir","S'il te plaît"],1],
+["« Red » c'est quelle couleur ?",["Bleu","Vert","Rouge","Jaune"],2],
+["Comment dit-on « chien » ?",["Cat","Dog","Bird","Fish"],1],
+["« One, two, three... » ensuite ?",["Five","Six","Four","Ten"],2],
+["« I am Hamid » veut dire...",["Je m'appelle Hamid","J'ai faim","Je vais bien","J'aime Hamid"],0],
+["« Book » veut dire...",["Table","Chaise","Livre","Porte"],2],
+["« Good night » se dit...",["Le matin","Le soir avant de dormir","À midi","En classe"],1],
+["« Mother » veut dire...",["Père","Sœur","Frère","Mère"],3]
+],
+college:[
+["Le passé de « go » ?",["goed","went","gone","goes"],1],
+["She ___ to school every day.",["go","goes","going","gone"],1],
+["« Bigger » est le comparatif de...",["big","small","large","tall"],0],
+["Yesterday, I ___ football.",["play","plays","played","playing"],2],
+["« I have lived here ___ 2020. »",["for","since","from","at"],1],
+["Le contraire de « always » ?",["often","never","sometimes","usually"],1],
+["« Whose book is this? » demande...",["Où","Quand","À qui","Pourquoi"],2],
+["They ___ watching TV now.",["is","am","are","be"],2]
+],
+lycee:[
+["If I ___ rich, I would travel.",["am","was","were","be"],2],
+["The letter ___ yesterday.",["wrote","was written","writes","writing"],1],
+["He said he ___ tired.",["is","was","be","am"],1],
+["« Despite » veut dire...",["À cause de","Malgré","Grâce à","Pendant"],1],
+["I look forward ___ you.",["see","to see","to seeing","seen"],2],
+["By 2030, she ___ her studies.",["will finish","will have finished","finishes","finished"],1],
+["« To give up » veut dire...",["Donner","Abandonner","Commencer","Continuer"],1],
+["Neither the teacher nor the students ___ present.",["was","were","is","be"],1]
+]},
+francais:{
+primaire:[
+["Le pluriel de « cheval » ?",["chevals","chevaux","chevales","chevau"],1],
+["« Les enfants jouent » : le verbe est...",["les","enfants","jouent","aucun"],2],
+["Le féminin de « acteur » ?",["acteuse","actrice","acteure","acteur"],1],
+["Combien de syllabes dans « banane » ?",["2","3","4","1"],1],
+["« Il mange » est au...",["passé","futur","présent","impératif"],2],
+["Le contraire de « grand » ?",["gros","petit","long","haut"],1],
+["On écrit : « les fleur... »",["s","x","aucune lettre","z"],0],
+["« Rapidement » est un...",["nom","verbe","adverbe","adjectif"],2]
+],
+college:[
+["Dans « Je mange une pomme », le COD est...",["Je","mange","une pomme","aucun"],2],
+["L'imparfait de « nous finir » ?",["nous finissons","nous finissions","nous finirons","nous finîmes"],1],
+["« Il a mangé » est au...",["imparfait","passé composé","futur","plus-que-parfait"],1],
+["« Le vent hurle » est une...",["comparaison","métaphore","personnification","hyperbole"],2],
+["Le participe passé de « prendre » ?",["prendu","pris","prené","prenant"],1],
+["« Dont » remplace un complément introduit par...",["à","de","pour","avec"],1],
+["Une phrase interrogative se termine par...",[".","!","?","..."],2],
+["« Bien que » est suivi du...",["indicatif","subjonctif","conditionnel","impératif"],1]
+],
+lycee:[
+["« Il faut que tu ___ » (venir)",["viens","viennes","viendras","venais"],1],
+["Si j'avais su, je ___ venu.",["serai","serais","étais","suis"],1],
+["« Cet homme est un lion » est une...",["comparaison","métaphore","litote","antithèse"],1],
+["La thèse dans un texte argumentatif, c'est...",["un exemple","l'idée défendue","la conclusion","une citation"],1],
+["« Néanmoins » exprime...",["la cause","l'opposition","la conséquence","le but"],1],
+["Le passé simple de « il tenir » ?",["il tenait","il tint","il tiendra","il a tenu"],1],
+["« Je ne suis pas mécontent » est une...",["hyperbole","litote","ironie","anaphore"],1],
+["Une concession consiste à...",["nier tout","admettre une part de l'idée adverse","donner un exemple","conclure"],1]
+]}};
+
+let qi=0,score=0,repondu=false;
+function questions(){return QUIZ[MAT][NIV]}
+function montrerQ(){
+ repondu=false;let q=questions();
+ qinfo.textContent=(MAT=='anglais'?'🇬🇧 Anglais':'🇫🇷 Français')+" • "+NIV+
+  " • Question "+(qi+1)+" / "+q.length+" • Score : "+score;
+ question.textContent=q[qi][0];
+ resultat.textContent="";suivant.style.display="none";
+ reponses.innerHTML="";
+ q[qi][1].forEach((r,i)=>{
+  let b=document.createElement("button");
+  b.className="choix";b.textContent=r;
+  b.onclick=()=>repondre(i,b);
+  reponses.appendChild(b);});
+}
+function repondre(i,b){
+ if(repondu)return;repondu=true;
+ let q=questions(),bon=q[qi][2];
+ document.querySelectorAll(".choix")[bon].classList.add("bon");
+ if(i==bon){score++;resultat.textContent="✅ Bonne réponse !"}
+ else{b.classList.add("mauvais");resultat.textContent="❌ Raté, la bonne réponse est en vert."}
+ qinfo.textContent="Score : "+score+" / "+q.length;
+ suivant.style.display="block";
+ suivant.textContent=qi==q.length-1?"Voir mon score 🏆":"Question suivante ➜";
+}
+function suivante(){
+ let q=questions();qi++;
+ if(qi>=q.length){
+  question.textContent="🏆 Quiz terminé !";
+  reponses.innerHTML="<p style='text-align:center;font-size:22px'>Ton score : <b>"+
+   score+" / "+q.length+"</b></p>";
+  resultat.textContent=score>=7?"Excellent ! 🔥 Essaie le niveau au-dessus.":
+   score>=5?"Bien, continue comme ça !":"On révise avec les fiches, puis on réessaie.";
+  qi=0;score=0;suivant.textContent="Recommencer le quiz";
+ }else montrerQ();
+}
+
+let FICHES={
+anglais:{
+primaire:[
+["Les couleurs","Red = rouge, Blue = bleu, Green = vert, Yellow = jaune"],
+["Les nombres","1 one, 2 two, 3 three, 4 four, 5 five, 10 ten"],
+["Se présenter","My name is Hamid. I am from Cameroon."],
+["La famille","Father = père, Mother = mère, Brother = frère, Sister = sœur"]
+],
+college:[
+["Present simple","He/She/It + verbe avec -s : She plays football."],
+["Past simple","Verbes réguliers : + -ed. Play → played. Watch → watched."],
+["Verbes irréguliers","go→went, see→saw, eat→ate, take→took, write→wrote"],
+["Comparatif","Court : bigger than. Long : more interesting than."]
+],
+lycee:[
+["Conditionnel type 2","If + prétérit, would + verbe : If I were rich, I would travel."],
+["Voix passive","be + participe passé : The letter was written yesterday."],
+["Discours indirect","He said: « I am tired » → He said he was tired."],
+["Present perfect","have/has + participe passé, avec since (point de départ) et for (durée)."]
+]},
+francais:{
+primaire:[
+["Le pluriel","En général on ajoute -s. Cheval → chevaux, bijou → bijoux."],
+["Être au présent","Je suis, tu es, il est, nous sommes, vous êtes, ils sont."],
+["Avoir au présent","J'ai, tu as, il a, nous avons, vous avez, ils ont."],
+["Nature des mots","Nom = personne/chose. Verbe = action. Adjectif = décrit le nom."]
+],
+college:[
+["COD ou COI ?","COD : qui ? quoi ? COI : à qui ? à quoi ? de qui ?"],
+["Imparfait","Radical de nous au présent + -ais, -ais, -ait, -ions, -iez, -aient."],
+["Passé composé","Avoir/être au présent + participe passé : j'ai mangé, je suis allé."],
+["Figures de style","Comparaison = avec « comme ». Métaphore = sans « comme »."]
+],
+lycee:[
+["Subjonctif","Après il faut que, bien que, pour que : il faut que tu viennes."],
+["Concordance des temps","Si + plus-que-parfait → conditionnel passé : Si j'avais su, je serais venu."],
+["Argumentation","Thèse = idée défendue. Argument = raison. Exemple = preuve concrète."],
+["Connecteurs","Opposition : mais, néanmoins, pourtant. Cause : car, parce que. Conséquence : donc, ainsi."]
+]}};
+let fi=0,verso=false;
+function fiches(){return FICHES[MAT][NIV]}
+function montrerFiche(){
+ verso=false;
+ fiche.innerHTML="<div><small>"+fiches()[fi][0]+"</small><br><br>Appuie pour voir 👆</div>";
+}
+function retourner(){
+ verso=!verso;
+ fiche.innerHTML=verso?"<div>"+fiches()[fi][1]+"</div>":
+  "<div><small>"+fiches()[fi][0]+"</small><br><br>Appuie pour voir 👆</div>";
+}
+function ficheSuivante(){fi=(fi+1)%fiches().length;montrerFiche()}
+
+let devoirs=[{m:"Anglais",t:"Apprendre 10 verbes irréguliers",f:false}];
+function montrerDevoirs(){
+ liste.innerHTML="";
+ devoirs.forEach((d,i)=>{
+  let div=document.createElement("div");div.className="devoir";
+  div.innerHTML="<input type='checkbox' style='width:auto' "+(d.f?"checked":"")+
+   " onchange='cocher("+i+")'><span class='"+(d.f?"fait":"")+"'><b>"+d.m+"</b><br>"+d.t+
+   "</span><button class='del' onclick='supprimer("+i+")'>🗑️</button>";
+  liste.appendChild(div);});
+ if(!devoirs.length)liste.innerHTML="<p class='petit'>Aucun devoir. Bravo ! 🎉</p>";
+}
+function ajouter(){
+ if(!mat.value||!tache.value){alert("Écris la matière et le devoir");return}
+ devoirs.push({m:mat.value,t:tache.value,f:false});
+ mat.value="";tache.value="";montrerDevoirs();
+}
+function cocher(i){devoirs[i].f=!devoirs[i].f;montrerDevoirs()}
+function supprimer(i){devoirs.splice(i,1);montrerDevoirs()}
+
+let secondes=25*60,marche=false,minuteur=null;
+function afficherTemps(){
+ let m=Math.floor(secondes/60),s=secondes%60;
+ temps.textContent=(m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+}
+function demarrer(){
+ marche=!marche;
+ if(marche){minuteur=setInterval(()=>{
+   if(secondes>0){secondes--;afficherTemps()}
+   else{clearInterval(minuteur);marche=false;alert("⏰ Temps terminé ! Prends une pause.")}
+ },1000)}
+ else clearInterval(minuteur);
+}
+function resetTimer(){clearInterval(minuteur);marche=false;secondes=25*60;mode.textContent="📖 Temps d'étude";afficherTemps()}
+function pause5(){clearInterval(minuteur);marche=false;secondes=5*60;mode.textContent="☕ Pause";afficherTemps()}
+
+montrerQ();montrerFiche();montrerDevoirs();afficherTemps();
+</script></body></html>
